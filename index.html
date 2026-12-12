@@ -119,13 +119,11 @@
 						rand = rng.nextInt(0, availablePairs.length - 1);
 						name1 = names[i];
 						name2 = availablePairs[rand];
-						console.log(name1, name2);
 					} while(rand === i || ( name1 === name2));
 					pairs.push(name1, name2)
 					availablePairs.splice(availablePairs[rand], 1);
 					//mode === Modes.VIEW ? createViewButton(names[i],names[rand]) : onCreateEditFieldClick(names[i],names[rand]);
 				}
-				console.log(pairs);
 				return pairs;
 			}
 			
@@ -133,14 +131,14 @@
 				const rng = new LCG(seed);
 				const shuffledNames = [];
 				const availableNames = [...names];
-				console.log(availableNames.length);
+
 				let rand = 0;
 				for(let i = 0; i < names.length; i++){
 					rand = rng.nextInt(0, availableNames.length - 1);
 					shuffledNames.push(availableNames[rand])
 					availableNames.splice(rand, 1);
 				}
-				console.log(shuffledNames);
+
 				const pairs = [];
 				for(let i = 0; i < shuffledNames.length; i++){
 					if(i < shuffledNames.length - 1){
@@ -150,15 +148,13 @@
 					}
 				}
 				//EW EEWW EEEEEEEEWWWWWWWWWWWWWW
-				pairs.sort((a,b)=>{
+				pairs.sort((a,b)=>{ // Resort the names to their original order
 					return names.indexOf(a[0]) > names.indexOf(b[0])
 				})
-				console.log(pairs);
 				return pairs;
 			}
 		
 			function onSubmitClick(){
-				console.log("submit")
 				const form = document.getElementById("names");
 				const formData = new FormData(form);
 				let names = "";
@@ -199,7 +195,10 @@
 		<button id="submitButton" type="button" onclick="onSubmitClick()">Submit</button>
 		<button id="resetButton" type="button" onclick="onResetClick()">New</button>
 		<button id="editButton" type="button" onclick="onEditClick()">Edit</button>
-		<div id="buttons" class="grid"></div>
+		<div id="buttons" class="grid">
+			<h2>Click your name to see who you got!</h2>
+			<h3>(no peeking)</h3>
+		</div>
 		<div id="pair"></div>
 		<form id="names" class="grid">
 		</form>
