@@ -3,8 +3,9 @@
 	<head>
 		<style>
 			.grid{
-				display:grid; 
-				grid-auto-columns:min-content
+				display: grid;
+				grid-auto-columns: max-content;
+				grid-gap: .5em;
 			}
 			.hidden{
 				display:none;
@@ -87,7 +88,7 @@
 					const urlParams = new URLSearchParams(params);
 					mode = urlParams.get("mode");
 					const seed = urlParams.get("seed");
-					const names = urlParams.get("edit-mode").split("&");
+					const names = urlParams.get("names").split("&");
 					if(names.length > 1 && !!seed){
 						pairs = shuffle2(names, seed);
 					}
@@ -98,13 +99,14 @@
 					case Modes.VIEW:
 						document.getElementById("createViewButton").className = "hidden";
 						document.getElementById("submitButton").className = "hidden";
+						document.getElementById("edit-mode").className = "hidden";
 						pairs.forEach((names) => createViewButton(names[0], names[1]));
 						break;
 					case Modes.EDIT:
 					default:
 						document.getElementById("editButton").className = "hidden";
 						pairs.forEach((names) => createEditField(names[0], names[1]));
-						//document.getElementById("submitButton").hidden = true;
+						document.getElementById("view-mode").className = "hidden";
 				}
 			}
 			
