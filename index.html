@@ -37,8 +37,8 @@
 			}
 			
 			function onViewButtonClick(e){
-				const buttons = document.getElementById("buttons");
-				const names = document.getElementById("names");
+				const buttons = document.getElementById("view-mode");
+				const names = document.getElementById("edit-mode");
 				const pair = document.getElementById("pair");
 				buttons.className = "hidden";
 				names.className = "hidden";
@@ -53,7 +53,7 @@
 			}
 			
 			function createViewButton(name, pair){
-				const form = document.getElementById("buttons");
+				const form = document.getElementById("view-mode");
 				const newInput = document.createElement("button");
 				newInput.type = "button";
 				newInput.onclick = onViewButtonClick;
@@ -63,7 +63,7 @@
 			}
 			
 			function createEditField(name, pair){
-				const form = document.getElementById("names");
+				const form = document.getElementById("edit-mode");
 				const newInput = document.createElement("input");
 				newInput.name = form.length;
 				newInput.value = name;
@@ -87,7 +87,7 @@
 					const urlParams = new URLSearchParams(params);
 					mode = urlParams.get("mode");
 					const seed = urlParams.get("seed");
-					const names = urlParams.get("names").split("&");
+					const names = urlParams.get("edit-mode").split("&");
 					if(names.length > 1 && !!seed){
 						pairs = shuffle2(names, seed);
 					}
@@ -155,7 +155,7 @@
 			}
 		
 			function onSubmitClick(){
-				const form = document.getElementById("names");
+				const form = document.getElementById("edit-mode");
 				const formData = new FormData(form);
 				let names = "";
 				for (let [key,val] of formData.entries()){
@@ -195,12 +195,11 @@
 		<button id="submitButton" type="button" onclick="onSubmitClick()">Submit</button>
 		<button id="resetButton" type="button" onclick="onResetClick()">New</button>
 		<button id="editButton" type="button" onclick="onEditClick()">Edit</button>
-		<div id="buttons" class="grid">
-			<h2>Click your name to see who you got!</h2>
+		<div id="view-mode" class="grid">
 			<h3>(no peeking)</h3>
 		</div>
 		<div id="pair"></div>
-		<form id="names" class="grid">
+		<form id="edit-mode" class="grid">
 		</form>
 	</body>
 </html>
