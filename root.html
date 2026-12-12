@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<style>
+			.grid{
+				display:grid; 
+				grid-auto-columns:min-content
+			}
+			.hidden{
+				display:none;
+			}
+		</style>
+		<script>
+			const Modes = {
+				VIEW:"VIEW",
+				EDIT: "EDIT"
+			}
+			//https://www.xjavascript.com/blog/seeding-the-random-number-generator-in-javascript/#can-you-seed-mathrandom
+			class LCG {
+				constructor(seed = 1) {
+					this.seed = seed;
+					this.a = 1103515245; // glibc LCG parameters (widely used)
+					this.c = 12345;
+					this.m = 2 ** 31; // 2^31 ensures 32-bit output
+				}
+
+			  // Returns a float in [0, 1)
+				next() {
+					this.seed = (this.a * this.seed + this.c) % this.m;
+					return this.seed / this.m;
+				}
+			  // Returns an integer in [min, max]
+				nextInt(min, max) {
+					const range = max - min + 1;
+					return Math.floor(this.next() * range) + min;
+				}
+			}
+			
+			function onViewButtonClick(e){
+				const buttons = document.getElementById("buttons");
+				const names = document.getElementById("names");
+				const pair = document.getElementById("pair");
+				buttons.className = "hidden";
+				names.className = "hidden";
+				
+				const matchedPlayer = document.createElement("h2");
+				matchedPlayer.textContent = e.target.textContent + ' Matched With ' + e.target.value + '!';
+				pair.appendChild(matchedPlayer);
+			}
+			
+			function onCreateEditFieldClick(){
+				createEditField("","");
+			}
+			
+			function createViewButton(name, pair){
+				const form = document.getElementById("buttons");
+				const newInput = document.createElement("button");
+				newInput.type = "button";
+				newInput.onclick = onViewButtonClick;
+				newInput.textContent = name;
+				newInput.value = pair;
+				form.appendChild(newInput);
+			}
+			
+			function createEditField(name, pair){
+				const form = document.getElementById("names");
+				const newInput = document.createElement("input");
+				newInput.name = form.length;
+				newInput.value = name;
+				form.appendChild(newInput);
+			}
+			
+			function generateSeed(){
+				let seed = "";
+				const url = new URL(window.location);
+				for(let i = 0; i < 21; i++){
+					seed = seed.concat(Math.floor(Math.random() * 9));
+				}
+				return seed;
+			}
+			
+			function onLoad(){
+				const params = window.location.search; 
+				let mode = Modes.EDIT;
+				let pairs = [];
+				if(params?.length > 0){
+					const urlParams = new URLSearchParams(params);
+					mode = urlParams.get("mode");
+					const seed = urlParams.get("seed");
+					const names = urlParams.get("names").split("&");
+					if(names.length > 1 && !!seed){
+						pairs = shuffle2(names, seed);
+					}
+				} else {
+					onCreateEditFieldClick('','');
+				}
+				switch(mode){
+					case Modes.VIEW:
+						document.getElementById("createViewButton").className = "hidden";
+						document.getElementById("submitButton").className = "hidden";
+						pairs.forEach((names) => createViewButton(names[0], names[1]));
+						break;
+					case Modes.EDIT:
+					default:
+						document.getElementById("editButton").className = "hidden";
+						pairs.forEach((names) => createEditField(names[0], names[1]));
+						//document.getElementById("submitButton").hidden = true;
+				}
+			}
+			
+			function shuffle1(names, seed){
+				const rng = new LCG(seed);
+				const availablePairs = [...names];
+				let rand = 0;
+				let name1 = "";
+				let name2 = "";
+				for(let i = 0; i < names.length; i++){
+					do {
+						rand = rng.nextInt(0, availablePairs.length - 1);
+						name1 = names[i];
+						name2 = availablePairs[rand];
+						console.log(name1, name2);
+					} while(rand === i || ( name1 === name2));
+					pairs.push(name1, name2)
+					availablePairs.splice(availablePairs[rand], 1);
+					//mode === Modes.VIEW ? createViewButton(names[i],names[rand]) : onCreateEditFieldClick(names[i],names[rand]);
+				}
+				console.log(pairs);
+				return pairs;
+			}
+			
+			function shuffle2(names, seed){
+				const rng = new LCG(seed);
+				const shuffledNames = [];
+				const availableNames = [...names];
+				console.log(availableNames.length);
+				let rand = 0;
+				for(let i = 0; i < names.length; i++){
+					rand = rng.nextInt(0, availableNames.length - 1);
+					shuffledNames.push(availableNames[rand])
+					availableNames.splice(rand, 1);
+				}
+				console.log(shuffledNames);
+				const pairs = [];
+				for(let i = 0; i < shuffledNames.length; i++){
+					if(i < shuffledNames.length - 1){
+						pairs.push([shuffledNames[i], shuffledNames[i+1]]);
+					} else {
+						pairs.push([shuffledNames[i], shuffledNames[0]]);
+					}
+				}
+				//EW EEWW EEEEEEEEWWWWWWWWWWWWWW
+				pairs.sort((a,b)=>{
+					return names.indexOf(a[0]) > names.indexOf(b[0])
+				})
+				console.log(pairs);
+				return pairs;
+			}
+		
+			function onSubmitClick(){
+				console.log("submit")
+				const form = document.getElementById("names");
+				const formData = new FormData(form);
+				let names = "";
+				for (let [key,val] of formData.entries()){
+					if(val.length > 0){
+						names = names.concat(val, "&")
+					}
+				}
+				names = names.slice(0, -1);
+				
+				const url = new URL(window.location);
+				
+				url.searchParams.set('names', names);
+				url.searchParams.set('seed', generateSeed());
+				url.searchParams.set('mode', Modes.VIEW);
+				window.location.href = url;
+			}
+			
+			function onResetClick(){
+				const url = new URL(window.location);
+				url.searchParams.delete('names');
+				url.searchParams.delete('seed');
+				url.searchParams.delete('mode');
+				window.location.href = url;
+			}
+			
+			function onEditClick(){
+				const url = new URL(window.location);
+				url.searchParams.set('mode', Modes.EDIT);
+				window.location.href = url;
+			} 
+		</script>
+	</head>
+	<title>GiftExchangr</title>
+	<body onload="onLoad()">
+		<h1>Gift Exchangr</h1>
+		<button id="createViewButton" type="button" onclick="onCreateEditFieldClick()">+</button>
+		<button id="submitButton" type="button" onclick="onSubmitClick()">Submit</button>
+		<button id="resetButton" type="button" onclick="onResetClick()">New</button>
+		<button id="editButton" type="button" onclick="onEditClick()">Edit</button>
+		<div id="buttons" class="grid"></div>
+		<div id="pair"></div>
+		<form id="names" class="grid">
+		</form>
+	</body>
+</html>
